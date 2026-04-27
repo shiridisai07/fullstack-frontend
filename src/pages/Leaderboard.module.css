@@ -1,0 +1,54 @@
+.container { display: flex; flex-direction: column; gap: 24px; animation: fadeIn 0.4s ease forwards; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.heroBar { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: var(--border-radius-lg); padding: 32px; color: white; position: relative; overflow: hidden; }
+.heroBar::after { content:''; position:absolute; top:0;right:0;bottom:0;left:0; background:radial-gradient(circle at 90% 20%, rgba(245,158,11,0.15) 0%, transparent 50%); pointer-events:none; }
+.heroLeft { z-index:1; }
+.pageTitle { font-size: var(--text-2xl); font-weight: 800; margin: 0 0 4px 0; display: flex; align-items: center; gap: 12px; font-family: 'Manrope', sans-serif; }
+.pageSubtitle { color: #94a3b8; margin: 0; font-size: var(--text-sm); }
+.myRankCard { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--border-radius-md); padding: 16px 24px; display: flex; flex-direction: column; align-items: center; z-index:1; backdrop-filter: blur(10px); }
+.myRankLabel { font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: #94a3b8; letter-spacing: 0.05em; }
+.myRankNum { font-size: var(--text-3xl); font-weight: 900; font-family: 'Manrope', sans-serif; color: #f59e0b; }
+.myRankPts { font-size: var(--text-sm); color: #cbd5e1; }
+
+.tabs { margin-bottom: -8px; }
+
+.mainGrid { display: grid; grid-template-columns: 1fr 280px; gap: 24px; }
+@media (max-width: 1024px) { .mainGrid { grid-template-columns: 1fr; } }
+
+/* PODIUM */
+.podium { display: flex; justify-content: center; gap: 16px; margin-bottom: 24px; }
+.podiumCard { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: var(--glass-border); border-radius: var(--border-radius-lg); padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; max-width: 200px; box-shadow: var(--glass-shadow); transition: transform 0.2s; }
+.podiumCard:hover { transform: translateY(-4px); }
+.podiumFirst { transform: translateY(-8px); box-shadow: 0 8px 24px rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); }
+.podiumFirst:hover { transform: translateY(-12px); }
+.podiumAvatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #1e293b, #334155); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; border: 3px solid; }
+.podiumMedal { font-size: 1.5rem; }
+.podiumName { font-size: var(--text-sm); font-weight: 700; color: var(--text-heading); text-align: center; margin: 0; }
+.podiumPts { font-size: var(--text-sm); font-weight: 800; color: var(--color-primary-base); }
+.podiumStats { display: flex; gap: 12px; font-size: 0.7rem; color: var(--text-muted); }
+.podiumStats span { display: flex; align-items: center; gap: 4px; }
+
+/* TABLE */
+.rankTable { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: var(--glass-border); border-radius: var(--border-radius-md); overflow: hidden; box-shadow: var(--glass-shadow); }
+.tableHeader { display: grid; grid-template-columns: 60px 1fr 90px 60px 60px 60px 80px 50px; padding: 14px 20px; font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em; border-bottom: var(--glass-border); background: var(--bg-surface); }
+.tableRow { display: grid; grid-template-columns: 60px 1fr 90px 60px 60px 60px 80px 50px; padding: 14px 20px; align-items: center; font-size: var(--text-sm); color: var(--text-body); border-bottom: 1px solid rgba(0,0,0,0.03); transition: background 0.15s; }
+.tableRow:hover { background: rgba(37,99,235,0.04); }
+.myRow { background: rgba(37,99,235,0.06); border-left: 3px solid var(--color-primary-base); }
+.rankNum { font-weight: 800; color: var(--text-heading); }
+.studentCell { display: flex; align-items: center; gap: 10px; }
+.tableAvatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #64748b, #475569); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.7rem; flex-shrink: 0; }
+.pointsCell { font-weight: 700; color: var(--text-heading); }
+.streakCell { display: flex; align-items: center; gap: 4px; }
+
+/* REWARDS PANEL */
+.rewardsPanel { display: flex; flex-direction: column; gap: 16px; }
+.glassCard { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: var(--glass-border); border-radius: var(--border-radius-lg); padding: 24px; box-shadow: var(--glass-shadow); }
+.rewardTitle { font-size: var(--text-base); font-weight: 800; color: var(--text-heading); margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px; font-family: 'Manrope', sans-serif; }
+.milestoneList { display: flex; flex-direction: column; gap: 12px; }
+.milestone { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--glass-border); border-radius: var(--border-radius-sm); opacity: 0.5; transition: opacity 0.2s; }
+.milestoneUnlocked { opacity: 1; border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.03); }
+.milestoneIcon { flex-shrink: 0; }
+.milestoneInfo { flex: 1; display: flex; flex-direction: column; }
+.milestoneName { font-size: var(--text-sm); font-weight: 700; color: var(--text-heading); }
+.milestoneReq { font-size: var(--text-xs); color: var(--text-muted); }

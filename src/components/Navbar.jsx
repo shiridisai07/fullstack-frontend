@@ -5,8 +5,10 @@ import { LayoutDashboard, Briefcase, Clock, LogOut, Sun, Moon } from "lucide-rea
 import "./Navbar.css";
 
 export default function Navbar() {
-  const [theme, setTheme] = useState("light");
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -15,19 +17,16 @@ export default function Navbar() {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
     
-    // Default to light theme as requested
+    // Initialize theme attribute from localStorage
     const savedTheme = localStorage.getItem("theme") || "light";
-    setTheme(savedTheme);
     document.documentElement.setAttribute("data-theme", savedTheme);
-
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) setUser(JSON.parse(storedUser));
     
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: sync user state from localStorage on route change
     if (storedUser) setUser(JSON.parse(storedUser));
     else setUser(null);
   }, [location]);
@@ -47,7 +46,7 @@ export default function Navbar() {
         {/* Brand Logo */}
         <Link to={user.role === "student" ? "/student" : "/admin"} className="nav-brand-orb flex-row gap-2">
           <div className="gradient-orb anim-pulse"></div>
-          <span className="text-h4 text-gradient" style={{ margin: 0 }}>WorkStudy</span>
+          <span className="text-h4 text-gradient" style={{ margin: 0 }}>SkillBridge</span>
         </Link>
 
         {/* Dynamic Center Navigation */}
@@ -60,7 +59,7 @@ export default function Navbar() {
               </Link>
               <Link to="/jobs" className={`nav-pill ${location.pathname === '/jobs' ? 'active' : ''}`}>
                  {location.pathname === '/jobs' && <motion.div layoutId="navBubble" className="active-pill-bg" />}
-                 <span className="pill-text"><Briefcase size={14}/> Market</span>
+                 <span className="pill-text"><Briefcase size={14}/> Jobs</span>
               </Link>
               <Link to="/hours" className={`nav-pill ${location.pathname === '/hours' ? 'active' : ''}`}>
                  {location.pathname === '/hours' && <motion.div layoutId="navBubble" className="active-pill-bg" />}

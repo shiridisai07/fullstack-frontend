@@ -1,0 +1,30 @@
+.container { display: flex; flex-direction: column; gap: 24px; animation: fadeIn 0.4s ease forwards; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.topBar { display: flex; justify-content: space-between; align-items: center; background: var(--glass-bg); backdrop-filter: var(--glass-blur); padding: 24px 32px; border-radius: var(--border-radius-lg); border: var(--glass-border); box-shadow: var(--glass-shadow); }
+.pageTitle { font-size: var(--text-2xl); font-weight: 800; color: var(--text-heading); margin: 0; display: flex; align-items: center; gap: 12px; font-family: 'Manrope', sans-serif; }
+
+.sectionsGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+@media (max-width: 900px) { .sectionsGrid { grid-template-columns: 1fr; } }
+
+.sectionCard { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: var(--glass-border); border-radius: var(--border-radius-lg); padding: 24px; box-shadow: var(--glass-shadow); transition: box-shadow 0.2s; }
+.sectionCard:hover { box-shadow: var(--shadow-md); }
+
+.sectionHeader { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: var(--glass-border); }
+.sectionIcon { color: var(--color-primary-base); display: flex; }
+.sectionTitle { font-size: var(--text-base); font-weight: 800; color: var(--text-heading); margin: 0; font-family: 'Manrope', sans-serif; }
+
+.settingsList { display: flex; flex-direction: column; gap: 16px; }
+
+.settingRow { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 0; }
+
+.settingLabel { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.labelText { font-size: var(--text-sm); font-weight: 600; color: var(--text-heading); }
+.labelDesc { font-size: var(--text-xs); color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+.settingControl { flex-shrink: 0; }
+
+/* DELETE MODAL */
+.deleteModal { text-align: center; padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.deleteModal p { margin: 0; color: var(--text-body); }
+.deleteModal p strong { color: #ef4444; }

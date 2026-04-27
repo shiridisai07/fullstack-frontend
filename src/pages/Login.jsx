@@ -1,200 +1,209 @@
-import { useState, useEffect, useRef } from "react";
-import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { loginStudent, oauthLoginStudent, verifyMfaStudent } from "../services/api";
+import { useNavigate, Link } from "react-router-dom";
+import { validateEmail, validateLoginPassword } from "../services/validation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useGoogleLogin } from '@react-oauth/google';
-import { useMsal } from "@azure/msal-react";
-import { Lock, Mail, ArrowRight, ShieldCheck, Zap } from "lucide-react";
-import styles from './Auth.module.css';
+import { Lock, Mail, ShieldCheck, ArrowRight, Zap, User } from "lucide-react";
+import styles from "./Auth.module.css";
 
-import slide1 from '../assets/slide_auth_1.png';
-import slide2 from '../assets/slide_auth_2.png';
-import slide3 from '../assets/slide_auth_3.png';
+import loginBg1 from "../assets/login_bg_1.png";
+import loginBg2 from "../assets/login_bg_2.png";
+import loginBg3 from "../assets/login_bg_3.png";
 
-const slideImages = [slide1, slide2, slide3];
+const bgImages = [loginBg1, loginBg2, loginBg3];
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mfaRequired, setMfaRequired] = useState(false);
-  const [mfaCode, setMfaCode] = useState("");
-  const [role, setRoleState] = useState("student");
-  const roleRef = useRef("student"); // Used to fix stale closure during OAuth async flow
-
-  const setRole = (newRole) => {
-    setRoleState(newRole);
-    roleRef.current = newRole;
-  };
-
+  const [role, setRole] = useState("student");
+  const [errors, setErrors] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
+
+  // MFA
+  const [mfaMode, setMfaMode] = useState(false);
+  const [mfaEmail, setMfaEmail] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+
+  // Background slide
+  const [currentBg, setCurrentBg] = useState(0);
   const navigate = useNavigate();
-  const { instance } = useMsal();
 
   useEffect(() => {
-    const interval = setInterval(() => { setCurrentSlide((prev) => (prev + 1) % slideImages.length); }, 6000);
+    const interval = setInterval(() => setCurrentBg((p) => (p + 1) % bgImages.length), 5000);
     return () => clearInterval(interval);
   }, []);
 
-  const handleOAuthSuccess = async (authEmail, authName, provider) => {
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    const emailErr = validateEmail(email);
+    const passwordErr = validateLoginPassword(password);
+    setErrors({ email: emailErr, password: passwordErr });
+    if (emailErr || passwordErr) return;
+
     setLoading(true);
     try {
-      if (!authEmail) throw new Error("Google login succeeded but didn't return an email.");
-      const activeRole = roleRef.current; // Guarantee fresh role reference
-      const user = await oauthLoginStudent({ email: authEmail, name: authName, authProvider: provider, role: activeRole });
-      localStorage.setItem("user", JSON.stringify(user));
-      navigate(user.role === "admin" ? "/admin" : "/student", { replace: true });
-    } catch (err) { 
-      console.error("Full Error:", err);
-      alert("Verification Failed: " + err.message); 
-    } 
-    finally { setLoading(false); }
-  };
-
-  const loginGoogle = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        const userInfo = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-        }).then(res => res.data);
-        handleOAuthSuccess(userInfo.email, userInfo.name, "GOOGLE");
-      } catch (err) {
-        console.error("Google Auth Error", err);
+      const res = await loginStudent({ email, password, role });
+      if (res.mfaRequired) {
+        setMfaEmail(res.email);
+        setMfaMode(true);
+      } else {
+        localStorage.setItem("user", JSON.stringify(res));
+        navigate(res.role === "admin" ? "/admin" : "/student");
       }
-    },
-  });
-
-  const loginMicrosoft = async () => {
-    try {
-      const response = await instance.loginPopup({ scopes: ["user.read"] });
-      handleOAuthSuccess(response.account.username, response.account.name, "MICROSOFT");
     } catch (err) {
-      console.error("Microsoft Auth Error", err);
+      alert(err.message || "Login failed.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleLogin = async (e) => {
+  const handleMfaVerify = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      if (mfaRequired) {
-        // Step 2: Send OTP
-        const user = await verifyMfaStudent({ email, code: mfaCode });
-        localStorage.setItem("user", JSON.stringify(user));
-        navigate(user.role === "admin" ? "/admin" : "/student", { replace: true });
-      } else {
-        // Step 1: Send Credentials
-        const response = await loginStudent({ email, password });
-        if (response.mfaRequired) {
-          setMfaRequired(true);
-        } else {
-          localStorage.setItem("user", JSON.stringify(response));
-          navigate(response.role === "admin" ? "/admin" : "/student", { replace: true });
-        }
-      }
-    } catch { 
-      alert(mfaRequired ? "Incorrect or Expired Security Code." : "Invalid Credentials Detected"); 
-    } 
-    finally { setLoading(false); }
+      const res = await verifyMfaStudent({ email: mfaEmail, code: mfaCode });
+      localStorage.setItem("user", JSON.stringify(res));
+      navigate(res.role === "admin" ? "/admin" : "/student");
+    } catch {
+      alert("Invalid MFA code.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const formVariants = {
-    hidden: { opacity: 0, x: 30 },
-    visible: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 100, damping: 20, staggerChildren: 0.1 } }
+  const handleOAuth = (provider) => {
+    window.open(
+      provider === "google"
+        ? `https://accounts.google.com/o/oauth2/v2/auth?client_id=YOUR_GOOGLE_CLIENT_ID&redirect_uri=${encodeURIComponent(window.location.origin + "/oauth/callback")}&response_type=token&scope=email%20profile`
+        : `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=YOUR_MS_CLIENT_ID&redirect_uri=${encodeURIComponent(window.location.origin + "/oauth/callback")}&response_type=token&scope=User.Read`,
+      "_self"
+    );
   };
+
+  const handleEmailChange = (e) => { setEmail(e.target.value); if (errors.email) setErrors((p) => ({ ...p, email: "" })); };
+  const handlePasswordChange = (e) => { setPassword(e.target.value); if (errors.password) setErrors((p) => ({ ...p, password: "" })); };
+
+  const cardVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 120, damping: 20, staggerChildren: 0.08 } },
+  };
+  const itemVariants = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } };
 
   return (
-    <div className={styles.splitViewport}>
-      {/* Left Side: Advanced Image Carousel */}
-      <div className={styles.carouselSide}>
+    <div className={styles.authViewport}>
+      {/* ── FULLSCREEN SLIDING BACKGROUND ── */}
+      <div className={styles.slideBgContainer}>
         <AnimatePresence>
-          <motion.div 
-            key={currentSlide}
-            initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.5 }}
-            className={styles.slideBg} style={{ backgroundImage: `url(${slideImages[currentSlide]})` }} 
+          <motion.div
+            key={currentBg}
+            initial={{ opacity: 0, scale: 1.08 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.8, ease: "easeInOut" }}
+            className={styles.slideBg}
+            style={{ backgroundImage: `url(${bgImages[currentBg]})` }}
           />
         </AnimatePresence>
-        <div className={styles.carouselOverlay}>
-          <h2>Welcome back to the Ecosystem</h2>
-          <p>Connecting ambition with opportunity in a seamless, professional environment.</p>
-        </div>
       </div>
 
-      {/* Right Side: Glassmorphic or Clean Form */}
-      <div className={styles.formSide}>
-        <motion.div className={styles.authContainer} initial="hidden" animate="visible" variants={formVariants}>
-          <div className={styles.brandHero}>
-             <motion.div variants={{ hidden: { opacity:0 }, visible: { opacity: 1 } }}>
-               <span className={styles.badge}><ShieldCheck size={14} color="#FF3366"/> SECURE LOGIN</span>
-             </motion.div>
-             <motion.h1 className="text-gradient" variants={{ hidden: { y: 20, opacity:0 }, visible: { y: 0, opacity: 1 } }}>
-               Entrance Portal
-             </motion.h1>
-             <motion.p className={styles.subtitle} variants={{ hidden: { opacity:0 }, visible: { opacity: 1 } }}>
-               Authenticate to resume your session.
-             </motion.p>
-          </div>
+      {/* ── SLIDE INDICATORS ── */}
+      <div className={styles.slideIndicators}>
+        {bgImages.map((_, i) => (
+          <button
+            key={i}
+            className={i === currentBg ? styles.indicatorActive : styles.indicator}
+            onClick={() => setCurrentBg(i)}
+          />
+        ))}
+      </div>
 
-          <motion.div className={styles.roleSelector} variants={formVariants}>
-            <button type="button" className={role === "student" ? styles.roleActive : styles.roleBtn} onClick={() => setRole("student")}>Student</button>
-            <button type="button" className={role === "admin" ? styles.roleActive : styles.roleBtn} onClick={() => setRole("admin")}>Admin</button>
-          </motion.div>
+      {/* ── CENTERED AUTH CARD ── */}
+      <motion.div className={styles.authCard} initial="hidden" animate="visible" variants={cardVariants}>
 
-          <motion.div className={styles.oauthContainer} variants={formVariants}>
-            <motion.button type="button" onClick={() => loginGoogle()} className={`${styles.oauthBtn} ${styles.googleBtn}`} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-               <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" width="18" /> Continue with Google
-            </motion.button>
-
-            <motion.button type="button" onClick={() => loginMicrosoft()} className={`${styles.oauthBtn} ${styles.microsoftBtn}`} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-               <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" alt="Microsoft" width="18" /> Continue with Microsoft
-            </motion.button>
-
-            <div className={styles.divider}>
-              <span>or enter via email</span>
+        {!mfaMode ? (
+          <>
+            <div className={styles.brandHero}>
+              <motion.div variants={itemVariants}>
+                <span className={styles.badge}><ShieldCheck size={14} /> LOGIN</span>
+              </motion.div>
+              <motion.h1 variants={itemVariants}>Welcome to<br />SkillBridge</motion.h1>
+              <motion.p className={styles.subtitle} variants={itemVariants}>Sign in to your account.</motion.p>
             </div>
-          </motion.div>
 
-          <form onSubmit={handleLogin} className={styles.authForm}>
-            <AnimatePresence mode="wait">
-              {!mfaRequired ? (
-                <motion.div key="credentials" initial={{opacity:0, x:-20}} animate={{opacity:1, x:0}} exit={{opacity:0, x:20}}>
-                  <div className={styles.inputGroup}>
-                    <label><Mail size={14} /> Email Address</label>
-                    <input type="email" placeholder="identifier@domain.edu" value={email} onChange={e => setEmail(e.target.value)} required />
-                  </div>
+            <form onSubmit={handleLogin} className={styles.authForm} noValidate>
+              {/* Role */}
+              <motion.div className={styles.roleSelector} variants={itemVariants}>
+                <button type="button" className={role === "student" ? styles.roleActive : styles.roleBtn} onClick={() => setRole("student")}>
+                  <User size={16} /> Student
+                </button>
+                <button type="button" className={role === "admin" ? styles.roleActive : styles.roleBtn} onClick={() => setRole("admin")}>
+                  <ShieldCheck size={16} /> Admin
+                </button>
+              </motion.div>
 
-                  <div className={styles.inputGroup} style={{marginTop: '1rem'}}>
-                    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem'}}>
-                      <label style={{marginBottom: 0}}><Lock size={14} /> Security Passphrase</label>
-                      <Link to="/forgot-password" style={{fontSize: '0.8rem', color: '#FF3366', textDecoration: 'none'}}>Forgot Password?</Link>
-                    </div>
-                    <input type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} required />
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div key="mfa" initial={{opacity:0, x:-20}} animate={{opacity:1, x:0}} exit={{opacity:0, x:20}}>
-                  <div className={styles.inputGroup}>
-                    <p style={{fontSize:'0.9rem', color:'#666', marginBottom:'1.5rem', textAlign:'center', lineHeight:'1.5'}}>
-                      An authorization code has been dispatched. <br/>Enter it below to securely resume your session.
-                    </p>
-                    <label><ShieldCheck size={14} /> 6-DIGIT CODE</label>
-                    <input type="text" placeholder="XXXXXX" maxLength={6} value={mfaCode} onChange={e => setMfaCode(e.target.value)} required style={{textAlign:'center', letterSpacing:'4px', fontSize:'1.2rem', fontWeight:'bold'}}/>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+              {/* OAuth */}
+              <motion.div className={styles.oauthSection} variants={itemVariants}>
+                <button type="button" className={styles.oauthBtn} onClick={() => handleOAuth("google")}>
+                  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className={styles.oauthIcon} />
+                  Continue with Google
+                </button>
+                <button type="button" className={styles.oauthBtn} onClick={() => handleOAuth("microsoft")}>
+                  <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.svg" alt="Microsoft" className={styles.oauthIcon} />
+                  Continue with Microsoft
+                </button>
+              </motion.div>
 
-            <motion.button type="submit" className={styles.submitBtn} variants={formVariants} disabled={loading} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} style={{marginTop: '2rem'}}>
-              {loading ? <span className={styles.loader}></span> : <><Zap size={16}/> {mfaRequired ? "VERIFY IDENTITY" : "AUTHENTICATE"} <ArrowRight size={16}/></>}
-            </motion.button>
-          </form>
+              <motion.div className={styles.divider} variants={itemVariants}>
+                <span className={styles.dividerText}>OR SIGN IN WITH EMAIL</span>
+              </motion.div>
 
-          <motion.p className={styles.switchLink} variants={formVariants}>
-            Unregistered Identity? <Link to="/register">Initialize Account</Link>
-          </motion.p>
-        </motion.div>
-      </div>
+              {/* Email */}
+              <motion.div className={`${styles.inputGroup} ${errors.email ? styles.inputGroupError : ""}`} variants={itemVariants}>
+                <label><Mail size={14} /> Email Address</label>
+                <input type="email" placeholder="Enter your email" value={email} onChange={handleEmailChange} />
+                {errors.email && <span className={styles.validationError}>{errors.email}</span>}
+              </motion.div>
+
+              {/* Password */}
+              <motion.div className={`${styles.inputGroup} ${errors.password ? styles.inputGroupError : ""}`} variants={itemVariants}>
+                <div className={styles.passwordRow}>
+                  <label><Lock size={14} /> Password</label>
+                  <Link to="/forgot-password" className={styles.forgotLink}>Forgot Password?</Link>
+                </div>
+                <input type="password" placeholder="••••••••" value={password} onChange={handlePasswordChange} />
+                {errors.password && <span className={styles.validationError}>{errors.password}</span>}
+              </motion.div>
+
+              {/* Submit */}
+              <motion.button type="submit" className={styles.submitBtn} variants={itemVariants} disabled={loading} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                {loading ? <span className={styles.loader} /> : <><Zap size={16} /> SIGN IN <ArrowRight size={16} /></>}
+              </motion.button>
+            </form>
+
+            <motion.p className={styles.switchLink} variants={itemVariants}>
+              Don't have an account? <Link to="/register">Sign Up</Link>
+            </motion.p>
+          </>
+        ) : (
+          /* ── MFA VERIFY ── */
+          <>
+            <div className={styles.brandHero}>
+              <span className={styles.badge}><ShieldCheck size={14} /> VERIFICATION</span>
+              <h1>Enter Code</h1>
+              <p className={styles.subtitle}>We sent a 6-digit code to {mfaEmail}</p>
+            </div>
+            <form onSubmit={handleMfaVerify} className={styles.authForm}>
+              <div className={styles.inputGroup}>
+                <label><Lock size={14} /> Verification Code</label>
+                <input type="text" placeholder="000000" maxLength={6} value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} style={{ textAlign: "center", letterSpacing: "8px", fontSize: "24px", fontWeight: 800 }} />
+              </div>
+              <button type="submit" className={styles.submitBtn} disabled={loading}>
+                {loading ? <span className={styles.loader} /> : <><Zap size={16} /> VERIFY <ArrowRight size={16} /></>}
+              </button>
+            </form>
+          </>
+        )}
+      </motion.div>
     </div>
   );
 }

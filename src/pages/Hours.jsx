@@ -1,36 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { getStudentApps, addHours, getStudentHours } from "../services/api";
-import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Layout, Menu, Typography, Card, Button, Space, Row, Col,
-  Statistic, Avatar, Tag, ConfigProvider, Dropdown, Table, InputNumber, Select
-} from "antd";
-import {
-  HomeOutlined, HistoryOutlined, UserOutlined,
-  LogoutOutlined, SearchOutlined, HeartOutlined,
-  SyncOutlined, ClockCircleOutlined, PlusOutlined
-} from "@ant-design/icons";
-import styles from "./StudentDashboard.module.css"; // Reuse styling for identical top bar
+import { ConfigProvider, Table, Progress, Button, Form, Select, InputNumber, Alert, Tag } from "antd";
+import styles from "./Hours.module.css";
 
-const { Header, Content } = Layout;
-const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;
 
 export default function Hours() {
-  const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
   const [apps, setApps] = useState([]);
   const [records, setRecords] = useState([]);
-  const [hours, setHours] = useState(null);
-  const [jobId, setJobId] = useState(null);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!user) navigate("/login");
-    load();
-  }, [user, navigate]);
+  const [form] = Form.useForm();
 
   const load = async () => {
     if (!user) return;
@@ -41,204 +22,116 @@ export default function Hours() {
     } catch (err) { console.error(err); }
   };
 
-  const handleAdd = async () => {
-    if (!hours || !jobId) return alert("Select an approved deployment and specify hours.");
+  useEffect(() => { load(); }, []);
+
+  const handleAdd = async (values) => {
     setLoading(true);
     try {
-      await addHours(user.id, jobId, hours);
-      setHours(null); setJobId(null); 
+      await addHours(user.id, values.jobId, values.hours);
+      form.resetFields();
       alert("Time block successfully processed."); 
       load();
-    } catch { alert("Failed to log time block."); } 
-    finally { setLoading(false); }
+    } catch { 
+      alert("Failed to log time block."); 
+    } finally { 
+      setLoading(false); 
+    }
   };
 
   const totalLogged = records.reduce((s, r) => s + parseFloat(r.hours || 0), 0);
-
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    navigate("/login");
-  };
-
-  const menuItems = [
-    { key: "discovery", label: "Jobs", icon: <SearchOutlined /> },
-    { key: "overview", label: "Dashboard", icon: <HomeOutlined /> },
-    { key: "history", label: "Applied", icon: <HistoryOutlined /> },
-    { key: "saved", label: "Saved Jobs", icon: <HeartOutlined /> },
-    { key: "hours", label: "Log Hours", icon: <SyncOutlined /> }
-  ];
-
-  const handleMenuClick = (e) => {
-    if (e.key !== "hours") {
-      navigate('/student'); // Redirect to student dashboard where state handle other tabs
-    }
-  };
-
-  const profileMenuItems = [
-     { key: "profile", label: "View Profile", icon: <UserOutlined /> },
-     { type: "divider" },
-     { key: "logout", label: "Logout", icon: <LogoutOutlined />, danger: true }
-  ];
-
-  const onProfileMenuClick = (e) => {
-     if (e.key === "logout") handleLogout();
-     else if (e.key === "profile") navigate("/student"); 
-  };
-
-  const windowVariants = {
-    initial: { opacity: 0, y: 15 },
-    animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } },
-    exit: { opacity: 0, y: -15, transition: { duration: 0.2 } }
-  };
+  const approvedApps = apps.filter(a => a.status === 'APPROVED');
 
   const themeConfig = {
-    token: {
-      colorPrimary: '#275df5', // Naukri Blue
-      colorBgContainer: 'var(--bg-surface)',
-      colorBorderSecondary: 'var(--bg-app)',
-      borderRadius: 8,
-      fontFamily: "'Inter', sans-serif",
-    },
-    components: {
-      Card: {
-        headerBg: 'var(--bg-surface-glass)',
-        boxShadowCard: '0 4px 12px rgba(0, 0, 0, 0.05)',
-      },
-      Menu: {
-        itemBg: 'transparent',
-        itemActiveBg: 'transparent',
-        itemSelectedBg: 'transparent',
-        itemSelectedColor: '#275df5',
-      }
-    }
+    token: { colorPrimary: '#2563eb', fontFamily: "'Inter', sans-serif" }
   };
 
-  const approvedApps = apps.filter(a => a.status === "APPROVED");
-
   const columns = [
-    { title: 'Assignment', dataIndex: ['job', 'title'], key: 'job', render: text => <Text strong>{text}</Text> },
-    { title: 'Date', dataIndex: 'date', key: 'date', render: text => <Text type="secondary">{text || new Date().toLocaleDateString()}</Text> },
-    { title: 'Volume', dataIndex: 'hours', key: 'hours', render: h => <Tag color="blue">{h} HRS</Tag> },
-    { title: 'Rate', dataIndex: ['job', 'hourlyRate'], key: 'rate', render: rate => <Text type="secondary">${rate || 15}/hr</Text> },
-    { title: 'Earnings', key: 'earnings', render: (_, record) => <Text strong style={{ color: 'var(--text-heading)' }}>${(record.hours * (record.job?.hourlyRate || 15)).toFixed(2)}</Text> },
-    { title: 'Status', dataIndex: 'status', key: 'status', render: status => {
-        let color = 'default';
-        if (status === 'APPROVED') color = 'processing';
-        else if (status === 'PAID') color = 'success';
-        else if (status === 'PENDING') color = 'warning';
-        return <Tag color={color}>{status || 'PENDING'}</Tag>;
-    }}
+    { title: 'Job', dataIndex: ['job', 'title'], key: 'job', render: t => <strong style={{color: '#2563eb'}}>{t}</strong> },
+    { title: 'Hours', dataIndex: 'hours', key: 'hours' },
+    { title: 'Date Submitted', dataIndex: 'date', key: 'date', render: d => new Date(d || Date.now()).toLocaleDateString() },
+    { title: 'Status', dataIndex: 'status', key: 'status', render: s => <Tag color={s === 'APPROVED' ? 'blue' : (s==='PAID' ? 'success' : 'processing')}>{s}</Tag> }
   ];
 
   return (
     <ConfigProvider theme={themeConfig}>
-      <Layout className={styles.dashboardLayout}>
-        <Header className={styles.header}>
-          <div className={styles.headerInner}>
-            <div className={styles.brandGroup} onClick={() => navigate('/student')}>
-              <span className={styles.logoBadge}>💼</span>
-              <span className={styles.brandTitle}>Work<span style={{fontWeight: 400, color: 'var(--text-muted)'}}>Study</span></span>
-            </div>
+      <div className={styles.hoursGrid}>
+        
+        {/* Left: Input Form */}
+        <div className={styles.inputCard}>
+          <h3 className={styles.cardTitle}>Submit Timesheet</h3>
+          {approvedApps.length === 0 ? (
+            <Alert message="You need an approved job application before logging hours." type="warning" showIcon />
+          ) : (
+            <Form form={form} layout="vertical" onFinish={handleAdd}>
+              <Form.Item name="jobId" label="Select Job Deployment" rules={[{ required: true }]}>
+                <Select placeholder="Choose an active job">
+                  {approvedApps.map((a) => (
+                    <Option key={a.job.id} value={a.job.id}>{a.job.title}</Option>
+                  ))}
+                </Select>
+              </Form.Item>
+              
+              <Form.Item name="hours" label="Hours Worked" rules={[{ required: true }]}>
+                <InputNumber min={0.5} max={40} step={0.5} style={{ width: '100%' }} placeholder="e.g., 4.5" />
+              </Form.Item>
+              
+              <Button type="primary" htmlType="submit" loading={loading} style={{ width: '100%', marginTop: '8px' }}>
+                Submit Hours
+              </Button>
+            </Form>
+          )}
+        </div>
 
-            <Menu 
-              mode="horizontal" 
-              selectedKeys={["hours"]} 
-              onClick={handleMenuClick} 
-              items={menuItems} 
-              className={styles.menu}
-            />
-
-            <Space className={styles.profileTools} size="large">
-              <Dropdown menu={{ items: profileMenuItems, onClick: onProfileMenuClick }} trigger={['click']}>
-                 <Space style={{cursor: 'pointer'}}>
-                   <Avatar style={{ backgroundColor: '#275df5' }} icon={<UserOutlined />} />
-                   <div style={{display: 'flex', flexDirection: 'column', lineHeight: 1.2, textAlign: 'left'}}>
-                     <span className={styles.headerGreeting}>{user?.name?.split(' ')[0] || "User"}</span>
-                     <span style={{fontSize: '12px', color: 'var(--text-muted)'}}>Profile</span>
-                   </div>
-                 </Space>
-              </Dropdown>
-            </Space>
-          </div>
-        </Header>
-
-        <Content className={styles.content}>
-           <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-              <AnimatePresence mode="wait">
-                <motion.div variants={windowVariants} initial="initial" animate="animate" exit="exit">
-                  <div style={{ marginBottom: '24px' }}>
-                    <Title level={3} style={{ margin: 0, fontWeight: 600 }}>Time Compute</Title>
-                    <Paragraph type="secondary">Synchronize your deployment tracking with the central ledger.</Paragraph>
-                  </div>
-
-                  <Row gutter={[24, 24]}>
-                     <Col xs={24} md={8}>
-                        <Card title="Initialize Sync" bordered={false} className={styles.itemCard}>
-                           <Space direction="vertical" style={{width: '100%'}} size="large">
-                              <div>
-                                 <div style={{marginBottom: 8}}><Text strong>Target Deployment</Text></div>
-                                 <Select 
-                                   style={{ width: '100%' }} 
-                                   placeholder="Select active assignment..."
-                                   value={jobId}
-                                   onChange={setJobId}
-                                   size="large"
-                                 >
-                                    {approvedApps.map(a => (
-                                       <Option key={a.job.id} value={a.job.id}>{a.job.title}</Option>
-                                    ))}
-                                 </Select>
-                                 {approvedApps.length === 0 && <Text type="secondary" style={{fontSize: 12}}>No approved assignments available.</Text>}
-                              </div>
-
-                              <div>
-                                 <div style={{marginBottom: 8}}><Text strong>Time Delta (Hours)</Text></div>
-                                 <InputNumber 
-                                   style={{ width: '100%' }}
-                                   placeholder="e.g. 4.5"
-                                   step={0.5}
-                                   min={0.1}
-                                   value={hours}
-                                   onChange={setHours}
-                                   size="large"
-                                 />
-                              </div>
-
-                              <Button 
-                                type="primary" 
-                                block 
-                                size="large" 
-                                icon={<PlusOutlined />} 
-                                onClick={handleAdd}
-                                loading={loading}
-                              >
-                                Push Authorization
-                              </Button>
-                           </Space>
-                        </Card>
-                        
-                        <Card bordered={false} className={styles.metricCard} style={{marginTop: '24px'}}>
-                            <Statistic title="Total Hours Synced" value={totalLogged} precision={1} prefix={<ClockCircleOutlined style={{color: 'var(--text-heading)'}} />} suffix="HRS" />
-                        </Card>
-                     </Col>
-
-                     <Col xs={24} md={16}>
-                        <Card title="Immutable Ledger" bordered={false} className={styles.itemCard} styles={{ body: { padding: 0 } }}>
-                           <Table 
-                             dataSource={records} 
-                             columns={columns} 
-                             rowKey="id"
-                             pagination={{ pageSize: 8 }}
-                             locale={{ emptyText: 'Ledger is empty.' }}
-                           />
-                        </Card>
-                     </Col>
-                  </Row>
-                </motion.div>
-              </AnimatePresence>
+        {/* Right: Circular Progress Metric */}
+        <div className={styles.metricCard}>
+           <h3 className={styles.cardTitle}>Semester Overview</h3>
+           <div className={styles.metricBody}>
+              <div className={styles.metricStats}>
+                 <div className={styles.statRow}>
+                    <span>Total Target Hours</span>
+                    <strong>120 hrs</strong>
+                 </div>
+                 <div className={styles.statRow}>
+                    <span>Pending Approval</span>
+                    <strong style={{color: '#f59e0b'}}>{records.filter(r => r.status === 'PENDING').reduce((s, r) => s + parseFloat(r.hours), 0)} hrs</strong>
+                 </div>
+                 <div className={styles.statRow}>
+                    <span>Approved & Paid</span>
+                    <strong style={{color: '#10b981'}}>{records.filter(r => r.status === 'PAID').reduce((s, r) => s + parseFloat(r.hours), 0)} hrs</strong>
+                 </div>
+              </div>
+              
+              <div className={styles.donutChartWrapper}>
+                 <Progress 
+                    type="circle" 
+                    percent={Math.min(Math.round((totalLogged / 120) * 100), 100)} 
+                    strokeColor="#2563eb"
+                    size={130}
+                    strokeWidth={8}
+                    format={(percent) => (
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '24px', fontWeight: 700, color: '#111827' }}>{totalLogged}</span>
+                        <span style={{ fontSize: '12px', color: '#6b7280' }}>/ 120 hrs</span>
+                      </div>
+                    )}
+                 />
+              </div>
            </div>
-        </Content>
-      </Layout>
+        </div>
+
+        {/* Bottom: Table */}
+        <div className={styles.tableCard}>
+          <h3 className={styles.cardTitle} style={{padding: '20px 24px', margin: 0, borderBottom: '1px solid #e5e7eb'}}>Timesheet History</h3>
+          <Table 
+             dataSource={records} 
+             columns={columns} 
+             rowKey="id" 
+             className={styles.customTable}
+             pagination={{ pageSize: 5 }}
+          />
+        </div>
+
+      </div>
     </ConfigProvider>
   );
 }

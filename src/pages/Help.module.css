@@ -1,0 +1,41 @@
+.container { display: flex; flex-direction: column; gap: 24px; animation: fadeIn 0.4s ease forwards; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.heroBar { background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(139,92,246,0.08)); border-radius: var(--border-radius-lg); padding: 40px 32px; text-align: center; border: 1px solid rgba(37,99,235,0.15); }
+.heroContent { max-width: 550px; margin: 0 auto; }
+.pageTitle { font-size: var(--text-2xl); font-weight: 800; color: var(--text-heading); margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center; gap: 12px; font-family: 'Manrope', sans-serif; }
+.pageSubtitle { color: var(--text-muted); margin: 0 0 24px 0; }
+.heroSearch { border-radius: var(--border-radius-md); box-shadow: var(--shadow-sm); }
+
+.quickLinks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 768px) { .quickLinks { grid-template-columns: repeat(2, 1fr); } }
+.quickCard { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: var(--glass-border); border-radius: var(--border-radius-md); padding: 20px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: var(--glass-shadow); }
+.quickCard:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.quickIcon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.quickCard span { font-weight: 700; color: var(--text-heading); font-size: var(--text-sm); flex: 1; }
+
+.mainGrid { display: grid; grid-template-columns: 1fr 360px; gap: 24px; }
+@media (max-width: 1024px) { .mainGrid { grid-template-columns: 1fr; } }
+
+.sectionTitle { font-size: var(--text-xl); font-weight: 800; color: var(--text-heading); margin: 0 0 16px 0; font-family: 'Manrope', sans-serif; }
+
+.faqSection { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: var(--glass-border); border-radius: var(--border-radius-lg); padding: 24px; box-shadow: var(--glass-shadow); }
+.faqCollapse { background: transparent; }
+.faqPanel { margin-bottom: 8px; border-radius: var(--border-radius-sm) !important; }
+.faqAnswer { color: var(--text-body); margin: 0; line-height: 1.6; }
+.noResults { color: var(--text-muted); text-align: center; padding: 24px; }
+
+.rightCol { display: flex; flex-direction: column; gap: 24px; }
+.glassCard { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: var(--glass-border); border-radius: var(--border-radius-lg); padding: 24px; box-shadow: var(--glass-shadow); }
+.cardTitle { font-size: var(--text-base); font-weight: 800; color: var(--text-heading); margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px; font-family: 'Manrope', sans-serif; }
+
+.ticketSuccess { text-align: center; padding: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ticketSuccess p { color: var(--text-muted); margin: 0; }
+
+.ticketList { display: flex; flex-direction: column; gap: 12px; }
+.ticketItem { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--bg-surface); border: 1px solid var(--glass-border); border-radius: var(--border-radius-sm); }
+.ticketInfo { display: flex; flex-direction: column; gap: 4px; }
+.ticketId { font-size: 0.7rem; font-weight: 700; color: var(--color-primary-base); }
+.ticketSubject { font-size: var(--text-sm); color: var(--text-heading); font-weight: 600; }
+.ticketMeta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ticketDate { font-size: var(--text-xs); color: var(--text-muted); }

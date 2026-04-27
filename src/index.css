@@ -1,109 +1,115 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap');
 
 /* ==========================================================================
-   GLOBAL DESIGN TOKENS (Premium Bright Glassmorphism Theme)
+   GLOBAL DESIGN TOKENS — SkillBridge Enterprise Design System
+   Navy / Slate / White with restrained Blue & Teal accents
    ========================================================================== */
 :root {
-  /* 1. Fluid Typography */
-  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.8125rem);
-  --text-sm: clamp(0.875rem, 0.825rem + 0.25vw, 0.9375rem);
-  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.0625rem);
-  --text-lg: clamp(1.125rem, 1.05rem + 0.375vw, 1.25rem);
-  --text-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-  --text-2xl: clamp(1.5rem, 1.35rem + 0.75vw, 1.875rem);
-  --text-3xl: clamp(1.875rem, 1.625rem + 1.25vw, 2.25rem);
-  --text-4xl: clamp(2.25rem, 1.85rem + 2vw, 3rem);
+  /* 1. Typography Scale — Tighter, more refined */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.25rem;
 
-  /* 2. Spacing System */
-  --space-1: 0.25rem;   /* 4px */
-  --space-2: 0.5rem;    /* 8px */
-  --space-3: 0.75rem;   /* 12px */
-  --space-4: 1rem;      /* 16px */
-  --space-6: 1.5rem;    /* 24px */
-  --space-8: 2rem;      /* 32px */
-  --space-12: 3rem;     /* 48px */
-  --space-16: 4rem;     /* 64px */
-  --space-24: 6rem;     /* 96px */
+  /* 2. Spacing System — Balanced for density */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
 
-  /* 3. Core Color Palette */
-  --color-primary-base: #ff3366;  /* Vibrant Pink */
-  --color-primary-glow: rgba(255, 51, 102, 0.3);
-  
-  --color-accent-base: #ff9933;   /* Bright Orange */
-  
-  /* Text Colors (High Contrast for Light Theme) */
+  /* 3. Color Palette — Muted, corporate, premium */
+  --color-primary-base: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-glow: rgba(37, 99, 235, 0.06);
+
+  --color-accent-base: #0d9488;
+  --color-accent-hover: #0f766e;
+  --color-accent-glow: rgba(13, 148, 136, 0.06);
+
+  --color-navy: #0f172a;
+  --color-error: #dc2626;
+  --color-warning: #d97706;
+  --color-success: #059669;
+
+  /* Text — Slate hierarchy */
   --text-heading: #0f172a;
   --text-body: #334155;
   --text-muted: #64748b;
+  --text-faint: #94a3b8;
   --text-inverse: #ffffff;
 
-  /* Surfaces & Backgrounds */
+  /* Surfaces — Clean, minimal */
   --bg-app: #f8fafc;
   --bg-surface: #ffffff;
-  --bg-surface-glass: rgba(255, 255, 255, 0.7);
+  --bg-surface-glass: rgba(255, 255, 255, 0.8);
+  --bg-surface-elevated: #ffffff;
 
-  /* 4. Glassmorphism Utilities */
-  --glass-bg: rgba(255, 255, 255, 0.4);
-  --glass-blur: blur(20px);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.6);
-  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+  /* 4. Card System — Subtle, professional */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-blur: blur(16px);
+  --glass-border: 1px solid #e2e8f0;
+  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 
-  --border-radius-sm: 8px;
-  --border-radius-md: 16px;
-  --border-radius-lg: 24px;
-  
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+  --border-radius-sm: 6px;
+  --border-radius-md: 10px;
+  --border-radius-lg: 14px;
 
-  /* Transitions */
-  --ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  --transition-fast: 200ms ease;
-  --transition-base: 300ms ease;
-  --transition-bounce: 400ms var(--ease-elastic);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-xl: 0 8px 32px rgba(15, 23, 42, 0.08);
+
+  /* Transitions — Subtle, fast */
+  --ease-elastic: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-bounce: 300ms var(--ease-elastic);
 }
 
 /* ==========================================================================
-   RESET & BASE STYLES
+   RESET & BASE
    ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--text-body);
   background-color: var(--bg-app);
-  
-  /* Bright VIBRANT Mesh Background */
-  background-image: 
-    radial-gradient(at 0% 0%, hsla(353,100%,73%,0.15) 0px, transparent 50%),
-    radial-gradient(at 50% 0%, hsla(225,100%,74%,0.15) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, hsla(339,100%,55%,0.15) 0px, transparent 50%);
-  background-attachment: fixed;
-  background-size: cover;
-  
-  line-height: 1.5;
+  line-height: 1.55;
+  font-size: var(--text-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Manrope', 'Inter', system-ui, sans-serif;
   color: var(--text-heading);
-  margin: 0 0 var(--space-4);
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-h1 { font-size: var(--text-4xl); font-weight: 800; }
-h2 { font-size: var(--text-3xl); font-weight: 700; }
-h3 { font-size: var(--text-2xl); font-weight: 700; }
-p { margin: 0 0 var(--space-4); font-size: var(--text-base); }
+h1 { font-size: var(--text-3xl); font-weight: 800; }
+h2 { font-size: var(--text-2xl); font-weight: 700; }
+h3 { font-size: var(--text-xl); font-weight: 700; }
+h4 { font-size: var(--text-lg); font-weight: 600; }
+p { margin: 0 0 var(--space-3); font-size: var(--text-base); }
 a { color: var(--color-primary-base); text-decoration: none; transition: var(--transition-fast); }
-a:hover { color: var(--color-accent-base); }
+a:hover { color: var(--color-primary-hover); }
 
-/* Unified Glass Panel Class */
+/* Professional Card */
 .glass-panel {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
@@ -121,28 +127,72 @@ a:hover { color: var(--color-accent-base); }
 }
 
 /* ==========================================================================
-   DARK THEME OVERRIDES
+   SCROLLBAR — Minimal
+   ========================================================================== */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ==========================================================================
+   ANT DESIGN OVERRIDES — Tighter, cleaner
+   ========================================================================== */
+.ant-btn { border-radius: var(--border-radius-sm); font-weight: 600; font-size: var(--text-sm); letter-spacing: 0; }
+.ant-btn-primary { box-shadow: none; }
+.ant-btn-primary:not(:disabled):hover { box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2); }
+.ant-input, .ant-select-selector, .ant-picker { border-radius: var(--border-radius-sm) !important; font-size: var(--text-sm) !important; }
+.ant-tag { border-radius: 4px; font-size: 0.7rem; font-weight: 600; line-height: 1.4; }
+.ant-modal-content { border-radius: var(--border-radius-lg); }
+.ant-modal-header { border-bottom: var(--glass-border); }
+.ant-tabs-tab { font-size: var(--text-sm); font-weight: 600; }
+.ant-collapse-header { font-size: var(--text-sm) !important; font-weight: 600 !important; }
+
+/* ==========================================================================
+   UTILITY CLASSES
+   ========================================================================== */
+.flex-row { display: flex; align-items: center; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.gap-2 { gap: var(--space-2); }
+.gap-4 { gap: var(--space-4); }
+.text-sm { font-size: var(--text-sm); }
+.text-h4 { font-size: var(--text-xl); font-weight: 700; margin: 0; }
+.font-bold { font-weight: 700; }
+.text-heading { color: var(--text-heading); }
+.shadow-sm { box-shadow: var(--shadow-sm); }
+
+.btn-secondary {
+  background: var(--bg-surface);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--border-radius-sm);
+  color: var(--text-body);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  font-family: 'Inter', sans-serif;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.btn-secondary:hover { border-color: #cbd5e1; background: #f8fafc; }
+
+/* ==========================================================================
+   DARK THEME
    ========================================================================== */
 [data-theme='dark'] {
-  --text-heading: #f8fafc;
+  --text-heading: #f1f5f9;
   --text-body: #cbd5e1;
   --text-muted: #94a3b8;
+  --text-faint: #64748b;
   --text-inverse: #0f172a;
 
   --bg-app: #0f172a;
   --bg-surface: #1e293b;
-  --bg-surface-glass: rgba(30, 41, 59, 0.7);
+  --bg-surface-glass: rgba(30, 41, 59, 0.75);
+  --bg-surface-elevated: #1e293b;
 
-  --glass-bg: rgba(30, 41, 59, 0.4);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.1);
-  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-}
+  --glass-bg: rgba(30, 41, 59, 0.6);
+  --glass-border: 1px solid rgba(148, 163, 184, 0.1);
+  --glass-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 
-[data-theme='dark'] body {
-  background-image: 
-    radial-gradient(at 0% 0%, hsla(353,100%,73%,0.07) 0px, transparent 50%),
-    radial-gradient(at 50% 0%, hsla(225,100%,74%,0.07) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, hsla(339,100%,55%,0.07) 0px, transparent 50%);
+  --color-primary-glow: rgba(37, 99, 235, 0.1);
 }
 
 [data-theme='dark'] .ant-typography,
