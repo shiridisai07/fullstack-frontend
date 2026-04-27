@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.git/
+.gitignore
+*.md
+build_check.txt
+build_error.txt
+build_error2.txt
